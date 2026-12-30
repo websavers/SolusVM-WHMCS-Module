@@ -807,12 +807,16 @@ function solusvmpro_ChangePackage( $params ) {
             }
 
             $lines_arr = [];
-            if ( $cextraip > 0 ){
+            $ip_reconciled = false;
+            // "0" is an explicit target (e.g. 0|None): reconcile extra IPs
+            // down to zero. "" means the option is not configured.
+            if ( $cextraip !== "" && is_numeric($cextraip) && $cextraip >= 0 ){
+                $ip_reconciled = true;
                 //first() function doesn't work
                 $ipaddresses = SolusVM::collectionToArray(Capsule::table('tblhosting')->select('assignedips')->where( 'id', $params['serviceid'] )->get());
                 $ips = $ipaddresses[0]->assignedips;
 
-                $lines_arr = explode(PHP_EOL, $ips);
+                $lines_arr = array_values(array_filter(array_map('trim', explode(PHP_EOL, $ips))));
 
                 $num_current_ips = 0;
                 foreach ($lines_arr as $ip) {
@@ -855,7 +859,7 @@ function solusvmpro_ChangePackage( $params ) {
             }
 
             $ipArr = implode(PHP_EOL, $lines_arr);
-            if(!empty($ipArr)){
+            if($ip_reconciled){
                 Capsule::table('tblhosting')->where( 'id', $params['serviceid'] )->update(['assignedips' => $ipArr]);
             }
 
