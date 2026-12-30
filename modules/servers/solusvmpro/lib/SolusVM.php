@@ -1006,10 +1006,11 @@ class SolusVM {
         }
 
         return array(
-            'serverid'  => $serverid,
-            'vserver'   => $vserverValueRow->value,
-            'serviceid' => $vserverValueRow->relid,
-            'pid'       => $vserverFieldRow->relid,
+            'serverid'     => $serverid,
+            'vserver'      => $vserverValueRow->value,
+            'serviceid'    => $vserverValueRow->relid,
+            'pid'          => $vserverFieldRow->relid,
+            'domainstatus' => $ownerRow->domainstatus,
         );
 
     }
@@ -1033,10 +1034,11 @@ class SolusVM {
                 $serverid = $hosting->server;
 
                 return array(
-                    'serverid'  => $serverid,
-                    'vserver'   => $vserverid,
-                    'serviceid' => $vserverValueRow->relid,
-                    'pid'       => $vserverFieldRow->relid,
+                    'serverid'     => $serverid,
+                    'vserver'      => $vserverid,
+                    'serviceid'    => $vserverValueRow->relid,
+                    'pid'          => $vserverFieldRow->relid,
+                    'domainstatus' => $hosting->domainstatus,
                 );
             }
 

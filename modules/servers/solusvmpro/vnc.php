@@ -51,12 +51,18 @@ if ( $params === false ) {
 $solusvm = new SolusVM( $params );
 
 ################### Code ###################
-if ( $solusvm->getExtData["clientfunctions"] == "disable" ) {
+if ( $ca->isLoggedIn() && isset( $params['domainstatus'] ) && $params['domainstatus'] != 'Active' ) {
     echo '<div class="alert alert-danger">' . $_LANG['solusvmpro_functionDisabled'] . '</body>';
+    exit;
+}
+if ( $solusvm->getExtData( "clientfunctions" ) == "disable" ) {
+    echo '<div class="alert alert-danger">' . $_LANG['solusvmpro_functionDisabled'] . '</body>';
+    exit;
 }
 
-if ( $solusvm->getExtData["vnc"] == "disable" ) {
+if ( $solusvm->getExtData( "vnc" ) == "disable" ) {
     echo '<div class="alert alert-danger">' . $_LANG['solusvmpro_functionDisabled'] . '</body>';
+    exit;
 }
 
 $callArray = array( "vserverid" => $params["vserver"] );

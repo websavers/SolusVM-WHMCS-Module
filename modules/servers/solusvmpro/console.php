@@ -48,6 +48,10 @@ if ( $params === false ) {
 }
 $solusvm = new SolusVM( $params );
 
+if ( $ca->isLoggedIn() && isset( $params['domainstatus'] ) && $params['domainstatus'] != 'Active' ) {
+    echo '<div class="alert alert-danger">' . $_LANG['solusvmpro_functionDisabled'] . '</body>';
+    exit;
+}
 if ( $solusvm->getExtData( "clientfunctions" ) == "disable" ) {
     echo '<div class="alert alert-danger">' . $_LANG['solusvmpro_functionDisabled'] . '</body>';
     exit;

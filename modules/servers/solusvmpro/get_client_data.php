@@ -42,7 +42,7 @@ $r = $solusvm->result;
 
 $cparams = $solusvm->clientAreaCalculations( $r );
 
-if($r['rescuemode'] != 0){
+if($r['rescuemode'] != 0 && $solusvm->getExtData( "clientfunctions" ) != "disable" && isset( $params['domainstatus'] ) && $params['domainstatus'] == 'Active'){
     $solusvm->apiCall( 'vserver-rescue', $callArray );
     $cparams['rescueData'] = $solusvm->result;
 }
