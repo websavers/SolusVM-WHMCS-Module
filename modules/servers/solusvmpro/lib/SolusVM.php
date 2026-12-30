@@ -1076,10 +1076,24 @@ class SolusVM {
       
         if ( ! empty( $this->serviceid ) ) {
           
-          //Get configoption id for the OS template and its value ID
+          //Get configoption id for the OS template and its value ID.
+          //Restrict the lookup to this service's product and to visible
+          //options, and match the sysname exactly (before the '|'
+          //separator) instead of an unbounded LIKE prefix, so a template
+          //name cannot select another product's or a hidden sub-option.
+          $escaped = addcslashes($newostemplate, '%_\\');
           $configoption = Capsule::table('tblproductconfigoptionssub')
+                 ->join('tblproductconfigoptions as options', 'options.id', '=', 'tblproductconfigoptionssub.configid')
+                 ->join('tblproductconfiglinks as links', 'options.gid', '=', 'links.gid')
                  ->select('tblproductconfigoptionssub.configid', 'tblproductconfigoptionssub.id as optionid')
-                 ->where('tblproductconfigoptionssub.optionname', 'LIKE', "$newostemplate%")
+                 ->where('links.pid', $this->pid)
+                 ->where('options.optionname', 'Operating System')
+                 ->where('options.hidden', 0)
+                 ->where('tblproductconfigoptionssub.hidden', 0)
+                 ->where(function ($query) use ($newostemplate, $escaped) {
+                     $query->where('tblproductconfigoptionssub.optionname', $newostemplate)
+                           ->orWhere('tblproductconfigoptionssub.optionname', 'LIKE', $escaped . '|%');
+                 })
                  ->first();
           
           if ( !empty($configoption) ){ 

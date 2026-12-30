@@ -1273,7 +1273,29 @@ function solusvmpro_Custom_ChangeOSTemplate( $params = '' ) {
     $vt             = solusvmpro_Custom_GetVirtType($params['configoption5']);
     $solusvm        = new SolusVM( $params );
     
-    $check_section = $solusvm->ostemplate_verify( $newostemplate, $vt );
+    // Enforce the same per-product allowlist that ListOSTemplates displays:
+    // the template must be a visible "Operating System" sub-option linked
+    // to this service's product. Checking only that the template exists on
+    // the node (ostemplate_verify) lets a client rebuild with hidden or
+    // other products' templates by POSTing a name that was never listed.
+    $allowedTemplates = Capsule::table('tblproductconfigoptions as options')
+        ->join('tblproductconfiglinks as links', 'options.gid', '=', 'links.gid')
+        ->join('tblproductconfigoptionssub as sub', 'options.id', '=', 'sub.configid')
+        ->where('links.pid', $params['pid'])
+        ->where('options.optionname', 'Operating System')
+        ->where('options.hidden', 0)
+        ->where('sub.hidden', 0)
+        ->select(['sub.optionname as sub_option_name'])
+        ->get();
+
+    $allowedSysnames = array();
+    foreach ($allowedTemplates as $t) {
+        $parts = explode('|', $t->sub_option_name, 2);
+        $allowedSysnames[] = $parts[0];
+    }
+
+    $check_section = in_array($newostemplate, $allowedSysnames, true)
+        && $solusvm->ostemplate_verify( $newostemplate, $vt );
     
     if ( $check_section ) {
         ## The call string for the connection function
